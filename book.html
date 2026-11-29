@@ -199,6 +199,12 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 <script>
 (function () {
   const form = document.getElementById("booking-form");
+  // Stop customers choosing a day that has already passed.
+  const dayInput = document.getElementById("day");
+  if (dayInput) {
+    const now = new Date();
+    dayInput.min = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+  }
   const totalDisplay = document.getElementById("estimated-total");
   const emailTotal = document.getElementById("estimated-total-email");
   const treatmentError = document.getElementById("treatment-error");
