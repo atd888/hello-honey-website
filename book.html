@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#fffaf5">
-  <meta name="description" content="Request your Hello Honey Mobile Nails mobile nail appointment in North London. Choose your treatments and preferred date; we confirm postcode coverage, price and availability.">
+  <meta name="description" content="Request an at-home nail appointment in North London. Choose your treatments and preferred date; we confirm postcode coverage, price and availability.">
   <title>Book Mobile Nails in North London | Hello Honey Mobile Nails</title>
   <link rel="stylesheet" href="assets/style.css?v=20261123">
 
@@ -50,7 +50,7 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
   <section class="page-hero">
     <div class="eyebrow">Your next little moment</div>
     <h1>Book your mobile<br><em>nail appointment.</em></h1>
-    <p class="intro">Tell us a little about the treatment and when suits you. We'll check postcode coverage and availability, then confirm the details with you.</p>
+    <p><a href="#booking-form" style="text-decoration:underline">Jump to the booking form and price calculator ↓</a></p><p class="intro">Tell us a little about the treatment and when suits you. We'll check postcode coverage and availability, then confirm the details with you.</p>
   </section>
 
   <section class="wrap">
@@ -68,7 +68,7 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
       </aside>
 
       <div class="form-card">
-        <form id="booking-form">
+        <details style="margin-bottom:1rem"><summary style="cursor:pointer">Booking for a relative or need help with access?</summary><p>Use your contact details and the postcode for the visit. Please leave medical details out of the notes. <a style="text-decoration:underline" href="https://wa.me/447424883538">Discuss arrangements on WhatsApp</a> before requesting a time.</p></details><form id="booking-form" style="scroll-margin-top:110px">
           <input type="hidden" id="estimated-total-email" value="£0">
 
           <div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;">
@@ -94,7 +94,7 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 
             <div class="field">
               <label for="postcode">Postcode *</label>
-              <input id="postcode" name="Postcode" autocomplete="postal-code" required placeholder="e.g. N8">
+              <input id="postcode" name="Postcode" autocomplete="postal-code" required autocapitalize="characters" spellcheck="false" placeholder="Appointment postcode, e.g. N2">
             </div>
 
             <div class="field full">
