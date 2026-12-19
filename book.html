@@ -144,7 +144,7 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 
             <div class="field full">
               <label for="notes">Anything else you'd like us to know?</label>
-              <textarea id="notes" name="Notes" placeholder="Nail art ideas, removal needs, preferred colours..."></textarea>
+              <textarea id="notes" name="Notes" maxlength="2000" aria-describedby="note-help" placeholder="Nail art ideas, removal needs, preferred colours..."></textarea><small id="note-help">Optional. Please leave out health information. <span id="note-length">0</span> of 2,000 characters.</small>
             </div>
           </div>
 
@@ -216,6 +216,12 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
     document.querySelectorAll('input[name="Treatment"]')
   );
 
+  const notesField = document.getElementById("notes");
+  const noteLength = document.getElementById("note-length");
+  const showLength = () => { noteLength.textContent = String(notesField.value.length); };
+  notesField.addEventListener("input",showLength);
+  form.addEventListener("reset",()=>setTimeout(showLength,0));
+  showLength();
   let attemptedSubmit = false;
 
   function updatePrice() {
@@ -257,6 +263,8 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
   }
 
   const serviceMap = {
+    "BIAB Infills": "BIAB Infills",
+    "BIAB Removal": "BIAB Removal",
     "The Gel Manicure": "Gel Manicure",
     "The BIAB Manicure": "BIAB Manicure",
     "The Acrylic Full Set": "Acrylic Full Set",

@@ -247,7 +247,8 @@
     let signedIn = false;
     let lastLoaded = 0;
     const money = (pence) => "£" + (pence / 100).toFixed(2);
-    const isLegacyTest = (b) => b.payment_status === "paid" && /^cs_test_/.test(b.stripe_checkout_session_id || "");
+    const isLegacyTest = (b) => (b.payment_status === "paid" && /^cs_test_/.test(b.stripe_checkout_session_id || "")) ||
+      (b.customer_name === "Hello Honey Test Only" && String(b.created_at).startsWith("2026-12-19") && Number(b.estimated_total) === 28.80);
     const balanceDue = (b) => Math.max(0, Math.round(Number(b.estimated_total) * 100) - Number(b.deposit_amount_pence || 0));
     function clearDrafts() { dashboard.querySelectorAll("[data-dirty]").forEach((el) => el.removeAttribute("data-dirty")); }
     dashboard.addEventListener("input", (event) => event.target.setAttribute("data-dirty", "true"));
@@ -564,7 +565,7 @@
         card.append(more);
         addPaymentActions(card, booking);
 
-        if (booking.status === "pending") {
+        if (booking.status === "pending" && !isLegacyTest(booking)) {
           const label = document.createElement("label");
           label.textContent = "Private admin note (optional)";
 
