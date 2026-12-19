@@ -450,6 +450,22 @@
     }
     function renderBookings(allBookings) {
       bookingsEl.replaceChildren();
+
+      // Aggregate only the records already visible to the owner. No external calls.
+      const districts = new Map();
+      for (const b of allBookings) {
+        if (isLegacyTest(b)) continue;
+        const code = String(b.postcode || '').toUpperCase().replace(/\s/g,'').replace(/\d[A-Z]{2}$/,'');
+        const area = /^[A-Z]{1,2}\d{1,2}[A-Z]?$/.test(code) ? code : 'Other';
+        districts.set(area,(districts.get(area)||0)+1);
+      }
+      const overview = document.createElement('details');
+      const label = document.createElement('summary');
+      label.textContent='Enquiries by postcode district (all loaded records)';
+      const totalsByArea=document.createElement('p');
+      totalsByArea.textContent=Array.from(districts).sort((a,b)=>b[1]-a[1]).map(([area,n])=>area+' · '+n).join(' / ') || 'No enquiries yet';
+      overview.append(label,totalsByArea);
+      bookingsEl.append(overview);
       const data = allBookings.filter(passesFilter);
       const active = allBookings.filter((b) => !isLegacyTest(b) && b.status !== "declined" && b.balance_payment_status !== "paid");
       const paid = allBookings.filter((b) => !isLegacyTest(b) && b.balance_payment_status === "paid");
@@ -471,6 +487,18 @@
         const heading = document.createElement("h3");
         heading.textContent = safeText(booking.customer_name);
         card.appendChild(heading);
+        if (!isLegacyTest(booking) && booking.status !== 'declined' && (booking.balance_payment_status === 'paid' || booking.status === 'pending')) {
+          const paidVisit = booking.balance_payment_status === 'paid';
+          const draft = document.createElement('details');
+          const headingText = document.createElement('summary');
+          headingText.textContent = paidVisit ? 'Review request draft · after completed visits only' : 'Appointment follow-up draft';
+          const message = document.createElement('p');
+          message.style.userSelect='text';
+          message.textContent = paidVisit ? 'Thank you for choosing Hello Honey Mobile Nails. If you’d like to share how your appointment went, you can leave an honest Google review here: https://g.page/r/CeDboy-iBO5rEBM/review — Artemida' : 'Hello, it’s Artemida from Hello Honey Mobile Nails. I’m following up on your appointment request. Does your preferred time still suit you? I’ll confirm availability with you before booking.';
+          draft.append(headingText,message);
+          card.append(draft);
+        }
+
 
         const badge = document.createElement("span"); badge.className = "state";
         badge.textContent = isLegacyTest(booking) ? "Test booking" : booking.balance_payment_status === "paid" ? "Fully paid" : booking.balance_requested_at ? "Payment due after treatment" : booking.appointment_confirmed_at ? "Appointment confirmed" : booking.payment_status === "paid" ? "Previous deposit credited · confirm appointment" : booking.status === "approved" ? "Approved · confirm appointment" : booking.status === "declined" ? "Declined" : "New request";
