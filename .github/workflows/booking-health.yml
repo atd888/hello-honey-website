@@ -1,7 +1,7 @@
 name: Hello Honey booking health
 on:
   schedule:
-    - cron: '27 8 * * *'
+    - cron: '27 2,8,14,20 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -35,3 +35,7 @@ jobs:
             exit 1
           fi
           echo 'Database responded with the expected public access denial'
+          # Positive database round-trip, returning only a boolean from system metadata.
+          probe -f -H "@$tmp/header" -o "$tmp/health" "$api/rest/v1/rpc/hh_booking_health"
+          grep -qx true "$tmp/health" || { echo "::error::Booking privacy check failed"; exit 1; }
+          echo 'Database query succeeded and booking protections are enabled'
