@@ -1,0 +1,89 @@
+name: Build and publish Hello Honey
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: honey-pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Prepare and verify Hello Honey public files
+        run: |
+          set -eu
+          mkdir _site
+          cp -R assets *.html *.png *.webmanifest admin-sw.js robots.txt sitemap.xml CNAME _site/
+          cd _site
+          grep -Fxq 'hello-honey.co.uk' CNAME
+          grep -Fq 'https://vynemlcijhhlyuydtrhp.supabase.co/functions/v1/hello-honey-bookings' book.html
+          for file in assets/*.js admin-sw.js; do node --check "$file"; done
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlsplit,unquote
+          import json, subprocess, xml.etree.ElementTree as ET
+          def verify(url):
+              u=urlsplit(url)
+              if u.netloc and u.hostname!='hello-honey.co.uk':return
+              if u.scheme and u.scheme not in ('http','https'):return
+              path=unquote(u.path).lstrip('/') or 'index.html'
+              if '..' in Path(path).parts or not Path(path).is_file():raise ValueError(path)
+          class Check(HTMLParser):
+              script=False
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  self.script=tag=='script' and not a.get('src') and a.get('type','') in ('','text/javascript','module')
+                  self.module=a.get('type')=='module'
+                  for k in ('src','href','poster'):
+                      if a.get(k):verify(a[k])
+              def handle_data(self,data):
+                  if self.script:subprocess.run(['node','--check','--input-type='+('module' if self.module else 'commonjs')],input=data,text=True,check=True)
+              def handle_endtag(self,tag):
+                  if tag=='script':self.script=False
+          for name in 'index services gallery admin book payment balance-payment payment-success reset-password thank-you privacy terms'.split():
+              assert Path(name+'.html').stat().st_size>100
+          for page in Path().glob('*.html'):
+              Check().feed(page.read_text())
+          for m in Path().glob('*.webmanifest'):
+              for icon in json.loads(m.read_text()).get('icons',[]):verify(icon['src'])
+          urls=ET.parse('sitemap.xml').findall('.//{*}loc')
+          assert urls
+          for url in urls:
+              assert url.text.startswith('https://hello-honey.co.uk/')
+              verify(url.text)
+          print('Hello Honey pages, scripts, links and sitemap passed')
+          PY
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: _site
+          retention-days: 1
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish verified pages
+        id: deployment
+        uses: actions/deploy-pages@v4
